@@ -95,7 +95,14 @@ $container = (new GenericContainer('alpine'))
     ->start();
 ```
 
-!!! tip
-    You can tune timeout and polling intervals in wait strategy constructors.
+## Timeout
+
+Every strategy waits up to 60 seconds and checks every 500 ms by default. Both can be changed, in milliseconds:
+
+```php
+$wait = (new WaitForLog('Ready to accept connections'))
+    ->withTimeout(120_000)
+    ->withPollInterval(100);
+```
 
 Related docs: [containers](containers.md), [networking](networking.md), [troubleshooting](../troubleshooting.md).
