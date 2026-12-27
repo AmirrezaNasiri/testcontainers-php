@@ -107,6 +107,11 @@ class WaitForHttp extends BaseWaitStrategy
                 throw new ContainerWaitingTimeoutException($container->getId());
             }
 
+            $exitError = $this->exitError($container);
+            if ($exitError !== null) {
+                throw $exitError;
+            }
+
             try {
                 $hostPort ??= $this->resolveHostPort($container);
                 $containerAddress = $container->getHost();

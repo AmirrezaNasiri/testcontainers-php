@@ -20,6 +20,11 @@ class WaitForHostPort extends BaseWaitStrategy
                 throw new ContainerWaitingTimeoutException($container->getId());
             }
 
+            $exitError = $this->exitError($container);
+            if ($exitError !== null) {
+                throw $exitError;
+            }
+
             if ($this->boundPortsOpened($container)) {
                 return; // Port is open, container is ready
             }

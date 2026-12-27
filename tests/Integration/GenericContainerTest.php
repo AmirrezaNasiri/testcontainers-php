@@ -13,6 +13,7 @@ use Docker\API\Model\SystemInfo;
 use InvalidArgumentException;
 use Testcontainers\Container\GenericContainer;
 use Testcontainers\ContainerClient\DockerContainerClient;
+use Testcontainers\Exception\ContainerNotRunningException;
 use Testcontainers\Exception\ContainerWaitingTimeoutException;
 use Testcontainers\Wait\WaitForHostPort;
 use Testcontainers\Wait\WaitForHttp;
@@ -495,6 +496,36 @@ class GenericContainerTest extends ContainerTestCase
         }
 
         $this->assertContainerRemoved($container->getId());
+    }
+
+    public function testShouldStopWaitingWhenContainerExits(): void
+    {
+        $container = (new GenericContainer('alpine'))
+            ->withCommand(['sh', '-c', 'echo "fatal: bad config"; exit 3'])
+            ->withWait(new WaitForLog('ready'));
+        $startTime = microtime(true);
+
+        try {
+            $container->start();
+            self::fail('Expected the wait strategy to stop for the exited container');
+        } catch (ContainerNotRunningException $e) {
+            self::assertStringContainsString('exited with code 3', $e->getMessage());
+            self::assertSame('fatal: bad config', $e->getContainerLogs());
+        }
+
+        // Far below the wait strategy's timeout
+        self::assertLessThan(10, microtime(true) - $startTime);
+        $this->assertContainerRemoved($container->getId());
+    }
+
+    public function testShouldStartContainerThatLogsTheMessageAndExits(): void
+    {
+        $this->container = (new GenericContainer('alpine'))
+            ->withCommand(['echo', 'ready'])
+            ->withWait(new WaitForLog('ready'))
+            ->start();
+
+        self::assertStringContainsString('ready', $this->container->logs());
     }
 
     public function testShouldRemoveContainerWhenDockerRefusesToStartIt(): void

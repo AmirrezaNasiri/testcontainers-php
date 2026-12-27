@@ -105,4 +105,6 @@ $wait = (new WaitForLog('Ready to accept connections'))
     ->withPollInterval(100);
 ```
 
+If the container exits while it is waited for, the wait fails at once instead of running into the timeout.
+
 Related docs: [containers](containers.md), [networking](networking.md), [troubleshooting](../troubleshooting.md).

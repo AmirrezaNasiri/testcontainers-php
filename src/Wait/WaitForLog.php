@@ -32,6 +32,8 @@ class WaitForLog extends BaseWaitStrategy
                 throw new ContainerWaitingTimeoutException($container->getId());
             }
 
+            // Read before the logs, so a container that logs the message and then exits still passes
+            $exitError = $this->exitError($container);
             $output = $container->logs();
 
             if ($this->enableRegex) {
@@ -40,6 +42,10 @@ class WaitForLog extends BaseWaitStrategy
                 }
             } elseif (str_contains($output, $this->message)) {
                 return;
+            }
+
+            if ($exitError !== null) {
+                throw $exitError;
             }
 
             usleep($this->pollInterval * 1000);

@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace Testcontainers\Wait;
 
+use Docker\API\Model\ContainersIdJsonGetResponse200;
 use Testcontainers\Container\StartedTestContainer;
+use Testcontainers\Exception\ContainerNotRunningException;
 
 abstract class BaseWaitStrategy implements WaitStrategy
 {
@@ -30,5 +32,24 @@ abstract class BaseWaitStrategy implements WaitStrategy
     {
         $this->pollInterval = $pollInterval;
         return $this;
+    }
+
+    /**
+     * The error to stop waiting with once the container has exited, or null while it can still become ready.
+     */
+    protected function exitError(StartedTestContainer $container): ?ContainerNotRunningException
+    {
+        /** @var ContainersIdJsonGetResponse200|null $containerInspect */
+        $containerInspect = $container->getClient()->containerInspect($container->getId());
+        $state = $containerInspect?->getState();
+
+        if (!in_array($state?->getStatus(), ['exited', 'dead'], true)) {
+            return null;
+        }
+
+        return new ContainerNotRunningException(
+            sprintf('Container %s exited with code %d while waiting for it', $container->getId(), $state->getExitCode() ?? 0),
+            $container->getId()
+        );
     }
 }

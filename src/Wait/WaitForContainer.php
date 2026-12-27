@@ -34,6 +34,11 @@ class WaitForContainer extends BaseWaitStrategy
                 return;
             }
 
+            $exitError = $this->exitError($container);
+            if ($exitError !== null) {
+                throw $exitError;
+            }
+
             usleep($this->pollInterval * 1000);
         }
     }
