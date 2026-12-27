@@ -21,7 +21,7 @@ class OpenSearchContainer extends GenericContainer
         $this->withWait(new WaitForLog(
             '/\]\s+started$/m',
             true,
-            30000
+            120000
         ));
     }
 
