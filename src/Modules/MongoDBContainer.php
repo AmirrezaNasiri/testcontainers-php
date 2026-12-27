@@ -9,8 +9,6 @@ use Testcontainers\Wait\WaitForExec;
 
 class MongoDBContainer extends GenericContainer
 {
-    private const STARTUP_TIMEOUT_MS = 30_000;
-
     public function __construct(
         string $version = 'latest',
         public readonly string $username = 'test',
@@ -35,6 +33,6 @@ class MongoDBContainer extends GenericContainer
                 '-p', $this->password,
                 '--quiet',
                 '--eval', 'const res = db.adminCommand({ getCmdLineOpts: 1 }); if (res.ok !== 1 || (res.parsed && res.parsed.processManagement && res.parsed.processManagement.fork)) { quit(1); }',
-            ], null, self::STARTUP_TIMEOUT_MS));
+            ]));
     }
 }
